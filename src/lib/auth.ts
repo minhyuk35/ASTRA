@@ -12,6 +12,8 @@ export const authOptions: NextAuthOptions = {
     ...(process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET ? [DiscordProvider({
       clientId:     process.env.DISCORD_CLIENT_ID!,
       clientSecret: process.env.DISCORD_CLIENT_SECRET!,
+      // Discord adds `iss` to the callback; without the matching issuer every login is rejected.
+      issuer:       "https://discord.com",
     })] : []),
   ],
   session: { strategy: "database" },
