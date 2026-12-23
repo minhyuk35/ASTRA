@@ -1,364 +1,202 @@
 "use client";
-
-import { useEffect, useRef, useState, useCallback } from "react";
-import { motion } from "framer-motion";
 import Link from "next/link";
-
-function generatePriceHistory(points = 60) {
-  const history: number[] = [1000];
-  for (let i = 1; i < points; i++) {
-    const change = (Math.random() - 0.46) * 40;
-    history.push(Math.max(200, history[i - 1] + change));
-  }
-  return history;
-}
-
-function MiniChart({ data, color }: { data: number[]; color: string }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d")!;
-    const W = canvas.width, H = canvas.height;
-    const min = Math.min(...data), max = Math.max(...data);
-    const range = max - min || 1;
-
-    ctx.clearRect(0, 0, W, H);
-
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, color.replace("1)", "0.18)"));
-    grad.addColorStop(1, "rgba(0,0,0,0)");
-
-    ctx.beginPath();
-    data.forEach((v, i) => {
-      const x = (i / (data.length - 1)) * W;
-      const y = H - ((v - min) / range) * (H - 8) - 4;
-      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    });
-    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
-    ctx.fillStyle = grad; ctx.fill();
-
-    ctx.beginPath();
-    data.forEach((v, i) => {
-      const x = (i / (data.length - 1)) * W;
-      const y = H - ((v - min) / range) * (H - 8) - 4;
-      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    });
-    ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
-  }, [data, color]);
-
-  return <canvas ref={canvasRef} width={320} height={80} className="w-full" />;
-}
-
-const PRICE_DATA    = generatePriceHistory(60);
-const CURRENT_PRICE = PRICE_DATA[PRICE_DATA.length - 1];
-const PREV_PRICE    = PRICE_DATA[PRICE_DATA.length - 2];
-const CHANGE_PCT    = ((CURRENT_PRICE - PREV_PRICE) / PREV_PRICE * 100).toFixed(2);
-const IS_UP         = CURRENT_PRICE >= PREV_PRICE;
-const CONVERT_RATE  = 100; // 100 Discord = 1 ASTRA
-
-type RankUser = {
-  id: string; nickname: string | null; handle: string | null;
-  image: string | null; points: number; role: string;
+import { useEffect, useState } from "react";
+import {
+  Button,
+  Empty,
+  Feedback,
+  LoginPrompt,
+  Panel,
+  SectionHeading,
+  Shell,
+  useAction,
+  useResource,
+  formatDate,
+} from "@/components/platform/PlatformUI";
+type Data = {
+  authenticated: boolean;
+  points: number;
+  checkedIn?: boolean;
+  ledger: { id: string; amount: number; reason: string; createdAt: string }[];
 };
-
+type DiscordBalance = {
+  discordPoints: number | null;
+  sitePoints: number;
+  integrationAvailable?: boolean;
+};
 export default function MoneyLabPage() {
-  const [mode,   setMode]   = useState<"buy" | "sell">("buy");
-  const [amount, setAmount] = useState("");
-  const [ranking, setRanking] = useState<RankUser[]>([]);
-
-  const [sitePoints,    setSitePoints]    = useState<number | null>(null);
-  const [discordPoints, setDiscordPoints] = useState<number | null>(null);
-  const [convertAmt,    setConvertAmt]    = useState("");
-  const [converting,    setConverting]    = useState(false);
-  const [convertMsg,    setConvertMsg]    = useState("");
-
-  const fetchPoints = useCallback(() => {
-    fetch("/api/discord-points")
-      .then((r) => r.json())
-      .then((d) => { setSitePoints(d.sitePoints ?? 0); setDiscordPoints(d.discordPoints ?? null); })
-      .catch(() => {});
-  }, []);
-
-  useEffect(() => { fetchPoints(); }, [fetchPoints]);
-
+  const state = useResource<Data>("/api/activities", {
+    authenticated: false,
+    points: 0,
+    ledger: [],
+  });
+  const action = useAction(state.refresh);
+  const [discord, setDiscord] = useState<DiscordBalance | null>(null);
+  const [amount, setAmount] = useState(100);
   useEffect(() => {
-    const key = "astra_ranking_v1";
-    const ttl = 60_000;
-    try {
-      const raw = sessionStorage.getItem(key);
-      if (raw) {
-        const { data, ts } = JSON.parse(raw) as { data: RankUser[]; ts: number };
-        if (Date.now() - ts < ttl) {
-          setRanking(data);
-          fetch("/api/ranking").then((r) => r.ok ? r.json() : []).then((d) => {
-            setRanking(d);
-            try { sessionStorage.setItem(key, JSON.stringify({ data: d, ts: Date.now() })); } catch {}
-          }).catch(() => {});
-          return;
-        }
-      }
-    } catch {}
-    fetch("/api/ranking").then((r) => r.ok ? r.json() : []).then((d) => {
-      setRanking(d);
-      try { sessionStorage.setItem(key, JSON.stringify({ data: d, ts: Date.now() })); } catch {}
-    });
-  }, []);
-
-  const convertPreview = convertAmt ? Math.floor(parseInt(convertAmt, 10) / CONVERT_RATE) : null;
-
-  const handleConvert = async () => {
-    const n = parseInt(convertAmt, 10);
-    if (!n || n < 1) return;
-    setConverting(true); setConvertMsg("");
-    const res = await fetch("/api/discord-points", {
-      method:  "POST",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({ amount: n }),
-    });
-    const data = await res.json();
-    setConverting(false);
-    if (res.ok) {
-      setSitePoints(data.sitePoints);
-      setDiscordPoints((prev) => (prev !== null ? prev - n : null));
-      setConvertAmt("");
-      setConvertMsg(`✓ Discord ${n.toLocaleString()} pts → ASTRA ${data.astraReceived} pts 전환 완료`);
-    } else {
-      setConvertMsg(data.error ?? "오류가 발생했어요.");
-    }
-    setTimeout(() => setConvertMsg(""), 4000);
-  };
-
+    if (!state.data.authenticated) return;
+    fetch("/api/discord-points")
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setDiscord)
+      .catch(() => {});
+  }, [state.data.authenticated]);
   return (
-    <div className="min-h-screen px-8 md:px-14 py-14">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }} className="mb-14"
-      >
-        <div className="flex items-center gap-3 mb-3">
-          <p className="text-white/25 text-[10px] font-light" style={{ letterSpacing: "0.45em" }}>05 — MONEYLAB</p>
-          <span className="text-[8px] font-light px-2 py-0.5"
-            style={{ letterSpacing: "0.28em", color: "rgba(110,231,183,0.75)", border: "1px solid rgba(110,231,183,0.25)" }}>
-            LIVE
-          </span>
-        </div>
-        <h1 className="text-white font-light leading-none"
-          style={{ fontFamily: "var(--font-display, Georgia, serif)", fontSize: "clamp(2.4rem, 6vw, 5rem)", letterSpacing: "-0.02em" }}>
-          The frequency<br />of the market.
-        </h1>
-        <div className="mt-8 h-px" style={{ background: "rgba(255,255,255,0.06)" }} />
-      </motion.div>
-
-      {/* Dashboard grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-px" style={{ background: "rgba(255,255,255,0.05)" }}>
-
-        {/* SGC Market card */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}
-          className="lg:col-span-2 p-6" style={{ background: "#050508" }}>
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <p className="text-white/22 text-[9px] font-light mb-1" style={{ letterSpacing: "0.38em" }}>SGC · ASTRA COIN</p>
-              <div className="flex items-baseline gap-3">
-                <span className="font-light"
-                  style={{ fontFamily: "var(--font-display, Georgia, serif)", fontSize: "2.4rem", color: "rgba(225,240,255,0.95)", letterSpacing: "-0.02em" }}>
-                  {CURRENT_PRICE.toFixed(0)}
-                </span>
-                <span className="text-sm font-light"
-                  style={{ color: IS_UP ? "rgba(110,231,183,0.85)" : "rgba(252,165,165,0.85)", letterSpacing: "0.08em" }}>
-                  {IS_UP ? "▲" : "▼"} {CHANGE_PCT}%
-                </span>
-              </div>
-            </div>
-            <Link href="/moneylab/shop" className="text-white/25 hover:text-white/60 text-[10px] font-light transition-colors"
-              style={{ letterSpacing: "0.28em" }}>
-              SHOP →
-            </Link>
-          </div>
-          <MiniChart data={PRICE_DATA} color={IS_UP ? "rgba(110,231,183,1)" : "rgba(252,165,165,1)"} />
-        </motion.div>
-
-        {/* Stats column */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }}
-          className="flex flex-col gap-px" style={{ background: "rgba(255,255,255,0.05)" }}>
-          {/* ASTRA POINTS */}
-          <div className="p-5" style={{ background: "#050508" }}>
-            <p className="text-white/20 text-[9px] font-light mb-2" style={{ letterSpacing: "0.38em" }}>ASTRA POINTS</p>
-            <p className="text-white/85 font-light"
-              style={{ fontFamily: "var(--font-display, Georgia, serif)", fontSize: "1.5rem", letterSpacing: "-0.01em" }}>
-              {sitePoints !== null ? sitePoints.toLocaleString() : "—"}
-            </p>
-            <p className="text-white/25 text-[9px] mt-1" style={{ letterSpacing: "0.2em" }}>사이트 포인트</p>
-          </div>
-
-          {/* DISCORD POINTS */}
-          <div className="p-5" style={{ background: "#050508" }}>
-            <p className="text-white/20 text-[9px] font-light mb-2" style={{ letterSpacing: "0.38em" }}>DISCORD POINTS</p>
-            <p className="text-white/85 font-light"
-              style={{ fontFamily: "var(--font-display, Georgia, serif)", fontSize: "1.5rem", letterSpacing: "-0.01em" }}>
-              {discordPoints !== null ? discordPoints.toLocaleString() : "—"}
-            </p>
-            <p className="text-white/25 text-[9px] mt-1" style={{ letterSpacing: "0.2em" }}>
-              {discordPoints === null ? "Discord 미연결" : "디스코드 포인트"}
-            </p>
-          </div>
-
-          {/* SGC HOLDING + Conversion */}
-          <div className="flex-1 p-5 flex flex-col" style={{ background: "#050508" }}>
-            <p className="text-white/20 text-[9px] font-light mb-2" style={{ letterSpacing: "0.38em" }}>SGC HOLDING</p>
-            <p className="text-white/85 font-light mb-1"
-              style={{ fontFamily: "var(--font-display, Georgia, serif)", fontSize: "1.5rem", letterSpacing: "-0.01em" }}>
-              —
-            </p>
-            <p className="text-white/25 text-[9px] mb-5" style={{ letterSpacing: "0.2em" }}>추후 업데이트</p>
-
-            {/* Divider */}
-            <div className="h-px mb-5" style={{ background: "rgba(255,255,255,0.06)" }} />
-
-            {/* Conversion */}
-            <div className="flex-1">
-              <p className="text-white/20 text-[9px] font-light mb-1" style={{ letterSpacing: "0.38em" }}>DISCORD → ASTRA</p>
-              <p className="text-white/18 text-[9px] mb-4" style={{ letterSpacing: "0.18em" }}>
-                1,000 Discord = 10 ASTRA
-              </p>
-
-              {discordPoints === null ? (
-                <p className="text-white/28 text-xs font-light" style={{ letterSpacing: "0.08em" }}>
-                  Discord 계정을 연결하면 사용할 수 있어요.
-                </p>
-              ) : (
-                <>
-                  <div className="flex items-center gap-2 mb-3">
-                    <input
-                      type="number"
-                      value={convertAmt}
-                      onChange={(e) => setConvertAmt(e.target.value)}
-                      placeholder="Discord 수량"
-                      min={CONVERT_RATE}
-                      max={discordPoints}
-                      step={CONVERT_RATE}
-                      className="flex-1 bg-transparent text-white/65 text-xs font-light outline-none px-3 py-2"
-                      style={{ border: "1px solid rgba(255,255,255,0.09)", letterSpacing: "0.03em" }}
-                    />
-                    <button
-                      onClick={handleConvert}
-                      disabled={converting || !convertPreview || convertPreview < 1}
-                      className="text-[9px] font-light px-3 py-2 transition-colors whitespace-nowrap"
-                      style={{
-                        letterSpacing: "0.28em",
-                        color:   "rgba(80,165,255,0.85)",
-                        border:  "1px solid rgba(80,165,255,0.22)",
-                        opacity: converting || !convertPreview || convertPreview < 1 ? 0.4 : 1,
-                      }}>
-                      CONVERT
-                    </button>
-                  </div>
-
-                  {convertPreview !== null && convertPreview > 0 && (
-                    <p className="text-white/35 text-[9px] mb-2" style={{ letterSpacing: "0.18em" }}>
-                      → ASTRA {convertPreview} pts 획득
-                    </p>
-                  )}
-
-                  {convertMsg && (
-                    <p className="text-[9px] font-light"
-                      style={{ letterSpacing: "0.15em", color: convertMsg.startsWith("✓") ? "rgba(110,231,183,0.80)" : "rgba(255,100,100,0.75)" }}>
-                      {convertMsg}
-                    </p>
-                  )}
-                </>
-              )}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Trade panel */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}
-          className="p-6" style={{ background: "#050508" }}>
-          <p className="text-white/22 text-[9px] font-light mb-4" style={{ letterSpacing: "0.38em" }}>TRADE SGC</p>
-          <div className="flex gap-1 mb-5">
-            {(["buy", "sell"] as const).map((m) => (
-              <button key={m} onClick={() => setMode(m)}
-                className="flex-1 py-2 text-[10px] font-light uppercase transition-all duration-200"
-                style={{
-                  letterSpacing: "0.3em",
-                  color:        mode === m ? (m === "buy" ? "rgba(110,231,183,0.90)" : "rgba(252,165,165,0.90)") : "rgba(255,255,255,0.28)",
-                  borderBottom: `1px solid ${mode === m ? (m === "buy" ? "rgba(110,231,183,0.50)" : "rgba(252,165,165,0.50)") : "rgba(255,255,255,0.06)"}`,
-                }}>
-                {m}
-              </button>
-            ))}
-          </div>
-          <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)}
-            placeholder="Amount (SGC)"
-            className="w-full bg-transparent text-white/70 text-sm font-light outline-none placeholder:text-white/18 px-4 py-3 mb-3"
-            style={{ border: "1px solid rgba(255,255,255,0.08)", letterSpacing: "0.04em" }} />
-          <button className="w-full py-2.5 text-[10px] font-light uppercase transition-all duration-300"
-            style={{
-              letterSpacing: "0.32em",
-              color:       mode === "buy" ? "rgba(110,231,183,0.85)" : "rgba(252,165,165,0.85)",
-              border:     `1px solid ${mode === "buy" ? "rgba(110,231,183,0.28)" : "rgba(252,165,165,0.28)"}`,
-              background:  mode === "buy" ? "rgba(110,231,183,0.05)" : "rgba(252,165,165,0.05)",
-            }}>
-            {mode === "buy" ? "BUY SGC" : "SELL SGC"}
-          </button>
-        </motion.div>
-
-        {/* Attendance */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.22 }}
-          className="lg:col-span-2 p-6 flex items-center justify-between gap-6" style={{ background: "#050508" }}>
-          <div>
-            <p className="text-white/22 text-[9px] font-light mb-1" style={{ letterSpacing: "0.38em" }}>DAILY ATTENDANCE</p>
-            <p className="text-white/60 text-sm font-light">출석 체크로 포인트를 획득하세요.</p>
-            <p className="text-white/22 text-[9px] mt-2" style={{ letterSpacing: "0.2em" }}>연속 출석 7일 → +150 pts 보너스</p>
-          </div>
-          <button className="shrink-0 px-6 py-2.5 text-[10px] font-light transition-all duration-300"
-            style={{ letterSpacing: "0.32em", color: "rgba(110,231,183,0.80)", border: "1px solid rgba(110,231,183,0.28)", background: "rgba(110,231,183,0.05)" }}>
-            CHECK IN ✓
-          </button>
-        </motion.div>
-      </div>
-
-      {/* Points Ranking */}
-      {ranking.length > 0 && (
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-12">
-          <p className="text-white/22 text-[9px] font-light mb-5" style={{ letterSpacing: "0.45em" }}>
-            ASTRA POINTS RANKING
+    <Shell
+      eyebrow="MONEYLAB · YOUR COMMUNITY POINTS"
+      title="즐기는 만큼, 쌓이는 작은 가능성."
+      description="웹 활동으로 포인트를 모으고 루미의 먹이, 내 프로필 꾸미기와 허브 추천 노출에 사용해요."
+      aside={
+        <span className="points-pill">
+          ✦ {state.data.points.toLocaleString()} P
+        </span>
+      }
+    >
+      {!state.data.authenticated && !state.loading && <LoginPrompt />}
+      <Feedback error={state.error} />
+      <div className="platform-grid">
+        <Panel>
+          <p className="eyebrow">YOUR BALANCE</p>
+          <p className="metric">
+            {state.data.points.toLocaleString()}
+            <small>ASTRA P</small>
           </p>
-          <div className="space-y-px" style={{ background: "rgba(255,255,255,0.04)" }}>
-            {ranking.map((user, i) => (
-              <Link key={user.id} href={user.handle ? `/profile/${user.handle}` : "#"}
-                className="group flex items-center gap-5 px-5 py-4 transition-colors duration-200"
-                style={{ background: "#050508" }}>
-                <span className="text-white/18 text-[10px] font-light w-5 shrink-0" style={{ letterSpacing: "0.15em" }}>
-                  #{i + 1}
-                </span>
-                <div className="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden shrink-0"
-                  style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.07)" }}>
-                  {user.image
-                    ? <img src={user.image} referrerPolicy="no-referrer" alt="" className="w-full h-full object-cover" />
-                    : <span className="text-white/35 text-[10px]">{(user.nickname ?? "?")[0]}</span>
-                  }
-                </div>
-                <span className="flex-1 text-white/65 text-sm font-light group-hover:text-white/90 transition-colors truncate"
-                  style={{ letterSpacing: "0.06em" }}>
-                  {user.nickname ?? "—"}
-                </span>
-                <span className="text-white/35 text-xs font-light shrink-0" style={{ letterSpacing: "0.12em" }}>
-                  {user.points.toLocaleString()} pts
-                </span>
-                {user.handle && (
-                  <span className="text-white/18 text-[9px] font-light shrink-0 group-hover:text-white/40 transition-colors"
-                    style={{ letterSpacing: "0.2em" }}>→</span>
-                )}
-              </Link>
-            ))}
-          </div>
-        </motion.div>
-      )}
-    </div>
+          <p className="muted spaced">
+            내일의 모험과 새로운 연결을 위한 활동 포인트예요.
+          </p>
+        </Panel>
+        <Panel>
+          <p className="eyebrow">DAILY ARRIVAL</p>
+          <h2>매일 100P + 사료 1개</h2>
+          <p className="muted spaced">
+            정거장에 도착하면 오늘의 보급품을 받아가세요.
+          </p>
+          <Button
+            className="spaced"
+            disabled={
+              !state.data.authenticated || state.data.checkedIn || action.busy
+            }
+            onClick={() => action.run("/api/activities", { action: "checkin" })}
+          >
+            {state.data.checkedIn ? "오늘 출석 완료 ✓" : "출석 보상 받기"}
+          </Button>
+        </Panel>
+        <Panel>
+          <p className="eyebrow">YOUR NEXT MISSION</p>
+          <h2>일일 퀘스트와 완주 보상</h2>
+          <p className="muted spaced">
+            루미를 돌보고 이야기와 프로젝트를 나눠보세요.
+          </p>
+          <Link
+            className="platform-link spaced"
+            style={{ display: "block" }}
+            href="/quests"
+          >
+            오늘의 퀘스트 보기 ↗
+          </Link>
+        </Panel>
+      </div>
+      <Feedback {...action} />
+      <SectionHeading title="나에게 맞는 사용처" />
+      <div className="platform-grid">
+        {[
+          {
+            href: "/pets",
+            icon: "✦",
+            title: "루미의 보급소",
+            text: "15P부터 구매하는 먹이와 간식, 나만의 작은 방",
+          },
+          {
+            href: "/moneylab/shop",
+            icon: "◈",
+            title: "프로필 꾸미기",
+            text: "테두리, 배경, 닉네임 색상과 프로필 테마",
+          },
+          {
+            href: "/hub",
+            icon: "↗",
+            title: "나의 신호 홍보",
+            text: "100P로 모집·프로젝트·홍보 글을 24시간 추천 노출",
+          },
+        ].map((item) => (
+          <Link key={item.href} href={item.href} className="panel route-card">
+            <span className="route-icon">{item.icon}</span>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </Link>
+        ))}
+      </div>
+      <SectionHeading title="최근 보상·구매 기록" />
+      <Panel>
+        {state.data.ledger.length ? (
+          state.data.ledger.map((item) => (
+            <div className="health-row" key={item.id}>
+              <div>
+                {item.reason}
+                <p className="muted">{formatDate(item.createdAt)}</p>
+              </div>
+              <span style={{ color: item.amount > 0 ? "#a9dfcc" : "#e6b0bf" }}>
+                {item.amount > 0 ? "+" : ""}
+                {item.amount}P
+              </span>
+            </div>
+          ))
+        ) : (
+          <Empty>첫 활동을 시작하면 보상과 구매 기록이 남아요.</Empty>
+        )}
+      </Panel>
+      {discord &&
+        discord.integrationAvailable !== false &&
+        discord.discordPoints !== null && (
+          <Panel className="spaced">
+            <SectionHeading
+              title="선택 연결 · Discord 포인트"
+              subtitle="연결된 봇의 포인트 100개를 웹 포인트 1개로 전환할 수 있어요."
+            />
+            <p className="muted">
+              현재 Discord 포인트: {discord.discordPoints.toLocaleString()}
+            </p>
+            <form
+              className="wrap spaced"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const result = await action.run<{ sitePoints: number }>(
+                  "/api/discord-points",
+                  { amount },
+                );
+                if (result)
+                  setDiscord((old) =>
+                    old
+                      ? {
+                          ...old,
+                          discordPoints: (old.discordPoints ?? 0) - amount,
+                          sitePoints: result.sitePoints,
+                        }
+                      : null,
+                  );
+              }}
+            >
+              <label className="platform-field">
+                전환할 수량
+                <input
+                  type="number"
+                  value={amount}
+                  onChange={(e) => setAmount(Number(e.target.value))}
+                  step={100}
+                  min={100}
+                  max={discord.discordPoints}
+                />
+              </label>
+              <Button
+                disabled={action.busy || amount < 100 || amount % 100 !== 0}
+              >
+                전환하기
+              </Button>
+            </form>
+          </Panel>
+        )}
+      <p className="platform-footer-note">
+        포인트는 ASTRA 안에서만 사용하는 활동 보상이며 현금으로 환전되지 않아요.
+      </p>
+    </Shell>
   );
 }

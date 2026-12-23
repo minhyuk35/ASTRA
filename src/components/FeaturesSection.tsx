@@ -7,23 +7,23 @@ import { ease } from "@/lib/animations";
 const FEATURES = [
   {
     index: "01",
-    title: "길드 시스템",
-    description: "길드를 창설하거나 가입해 동료들과 함께 성장하세요. 포인트 기부로 길드 레벨을 올려요.",
+    title: "연결되는 커뮤니티",
+    description: "개발 협업과 외주, 프로젝트 홍보부터 친목과 스터디까지. 함께할 사람들을 만나요.",
   },
   {
     index: "02",
-    title: "MoneyLab",
-    description: "SGC 코인을 거래하고 Discord 포인트를 전환해 나만의 경제 활동을 즐겨보세요.",
+    title: "루미와 함께 성장",
+    description: "작은 별의 알부터 은하수의 수호자까지. 먹이와 놀이, 훈련과 탐험으로 루미를 키워요.",
   },
   {
     index: "03",
     title: "출석 & 포인트",
-    description: "매일 출석 체크로 포인트를 쌓고, 연속 출석 보너스로 더 빠르게 성장하세요.",
+    description: "웹에서 출석하고 퀘스트를 완료해 포인트와 먹이를 받으세요. 공동 탐험으로 새로운 장을 열어요.",
   },
   {
     index: "04",
-    title: "공지 & 이벤트",
-    description: "서버의 소식, 이벤트, 업데이트를 놓치지 않도록 메신저로 알림을 받아보세요.",
+    title: "AI 관제사 & 창작",
+    description: "모집글을 다듬고 루미의 일지를 읽으며, 커뮤니티의 실제 기록을 새로운 이야기로 만나요.",
   },
 ];
 

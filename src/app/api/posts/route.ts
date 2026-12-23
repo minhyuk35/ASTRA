@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { changePoints, communityEvent } from "@/lib/platform";
 type PostCategory = "FREE" | "QUESTION" | "NOTICE" | "REVIEW";
 
 export async function GET(req: NextRequest) {
@@ -61,15 +62,14 @@ export async function POST(req: NextRequest) {
 
   const validCategory = category as "FREE" | "QUESTION" | "REVIEW";
 
-  const [post] = await prisma.$transaction([
-    prisma.post.create({
+  const post = await prisma.$transaction(async (tx) => {
+    const post = await tx.post.create({
       data: { title: title.trim(), content: content.trim(), category: validCategory, authorId: session.user.id },
-    }),
-    prisma.user.update({
-      where: { id: session.user.id },
-      data: { points: { increment: 5 } },
-    }),
-  ]);
+    });
+    await changePoints(tx, session.user.id, 5, "게시글 작성", `post:${post.id}`);
+    await communityEvent(tx, session.user.id, "POST", post.title, `/board/${post.id}`);
+    return post;
+  });
 
   return NextResponse.json(post, { status: 201 });
 }

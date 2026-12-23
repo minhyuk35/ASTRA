@@ -77,6 +77,7 @@ export default function Navigation({ onReserve }: { onReserve?: () => void }) {
         </div>
 
         {/* Dot grid — opens menu */}
+        <Link href="/station" className="mr-3 text-[10px] tracking-widest text-blue-200/65 hover:text-blue-100">정거장 ↗</Link>
         <button
           className="relative shrink-0 opacity-35 hover:opacity-70 transition-opacity duration-500 p-2"
           aria-label="Menu"

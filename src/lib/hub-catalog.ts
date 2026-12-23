@@ -1,0 +1,63 @@
+export const HUB_KINDS = [
+  {
+    key: "DEV",
+    label: "개발자 · 협업",
+    description: "사이드 프로젝트와 함께 만들 동료",
+    icon: "⌘",
+    color: "#99bfff",
+  },
+  {
+    key: "GIG",
+    label: "외주 · 의뢰",
+    description: "작업 범위와 예산이 선명한 의뢰",
+    icon: "↗",
+    color: "#f6c879",
+  },
+  {
+    key: "SHOWCASE",
+    label: "프로젝트 쇼케이스",
+    description: "완성한 작업과 만드는 과정을 공유",
+    icon: "✧",
+    color: "#beabff",
+  },
+  {
+    key: "PROMO",
+    label: "홍보 · 광고",
+    description: "새로운 서비스와 브랜드를 소개",
+    icon: "◈",
+    color: "#f2a7ca",
+  },
+  {
+    key: "SOCIAL",
+    label: "친목 · 모임",
+    description: "게임도 수다도 취향이 맞는 사람과",
+    icon: "☄",
+    color: "#83d4c4",
+  },
+  {
+    key: "STUDY",
+    label: "스터디 · 피드백",
+    description: "함께 배우고 서로의 작업을 응원",
+    icon: "⊹",
+    color: "#9ed1ec",
+  },
+  {
+    key: "IDEA",
+    label: "아이디어 실험실",
+    description: "아직 작은 생각에도 동료가 필요해",
+    icon: "✳",
+    color: "#c8daa1",
+  },
+] as const;
+export const INTERESTS = [
+  "웹 개발",
+  "AI",
+  "디자인",
+  "게임",
+  "외주",
+  "창업",
+  "스터디",
+  "수다",
+  "음악",
+  "영상",
+];

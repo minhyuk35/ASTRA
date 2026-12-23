@@ -87,6 +87,21 @@ model User {
   receivedProfileMessages ProfileMessage[] @relation("PMTarget")
   annReplies              AnnCommentReply[] @relation("ManagerReplies")
   badges                  UserBadge[]
+  credential              LocalCredential?
+  pet                     WebPet?
+  petInventory            PetInventory[]
+  petMemories             PetMemory[]
+  pointLedger             PointLedger[]
+  activityClaims          ActivityClaim[]
+  hubListings             HubListing[]
+  hubReplies              HubReply[]
+  savedListings           SavedListing[]
+  communityEvents         CommunityEvent[]
+  expeditionRuns          ExpeditionRun[]
+  supportTickets          SupportTicket[]
+  reports                 CommunityReport[]
+  gameRooms               GameRoom[]
+  gameParticipants        GameParticipant[]
 
   @@map("users")
 }
@@ -365,6 +380,7 @@ model SpaceNote {
   posX      Float
   posY      Int
   createdAt DateTime @default(now())
+  creativeConsent Boolean @default(false)
 
   author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
@@ -401,4 +417,230 @@ model Attendance {
 
   @@unique([userId, date])
   @@map("attendances")
+}
+
+// Web-native community: Discord is an optional connection.
+model LocalCredential {
+  userId       String @id
+  passwordHash String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("local_credentials")
+}
+
+model WebPet {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  name        String   @default("루미")
+  stage       Int      @default(0)
+  xp          Int      @default(0)
+  hunger      Int      @default(70)
+  happiness   Int      @default(70)
+  energy      Int      @default(80)
+  careCount   Int      @default(0)
+  adventures  Int      @default(0)
+  habitat     String   @default("observatory")
+  version     Int      @default(0)
+  lastTickAt  DateTime @default(now())
+  lastPlayAt  DateTime?
+  lastTrainAt DateTime?
+  lastRestAt  DateTime?
+  lastExploreAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("web_pets")
+}
+
+model PetInventory {
+  userId   String
+  itemKey  String
+  quantity Int @default(0)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([userId, itemKey])
+  @@map("pet_inventory")
+}
+
+model PetMemory {
+  id        String @id @default(cuid())
+  userId    String
+  kind      String
+  content   String
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+  @@map("pet_memories")
+}
+
+model PointLedger {
+  id         String @id @default(cuid())
+  userId     String
+  amount     Int
+  reason     String
+  reference  String @unique
+  createdAt  DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+  @@map("point_ledger")
+}
+
+model ActivityClaim {
+  userId    String
+  key       String
+  result    String @default("{}")
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([userId, key])
+  @@map("activity_claims")
+}
+
+model HubListing {
+  id          String @id @default(cuid())
+  authorId    String
+  kind        String
+  title       String
+  content     String @db.Text
+  tags        String @default("")
+  budget      String @default("")
+  link        String @default("")
+  schedule    String @default("")
+  status      String @default("OPEN")
+  featuredUntil DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  replies HubReply[]
+  saves SavedListing[]
+  @@index([kind, status, createdAt])
+  @@map("hub_listings")
+}
+
+model HubReply {
+  id        String @id @default(cuid())
+  listingId String
+  authorId  String
+  content   String
+  createdAt DateTime @default(now())
+  listing HubListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  @@map("hub_replies")
+}
+
+model SavedListing {
+  userId    String
+  listingId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing HubListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  @@id([userId, listingId])
+  @@map("saved_listings")
+}
+
+model CommunityEvent {
+  id         String @id @default(cuid())
+  actorId    String?
+  kind       String
+  title      String
+  detail     String @default("")
+  href       String @default("/station")
+  visibility String @default("PUBLIC")
+  source     String @default("WEB")
+  externalId String? @unique
+  createdAt  DateTime @default(now())
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  @@index([visibility, createdAt])
+  @@map("community_events")
+}
+
+model ExpeditionRun {
+  id         String @id @default(cuid())
+  userId     String
+  missionKey String
+  day        String
+  score      Int
+  contribution Int
+  reward     Int
+  createdAt  DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, missionKey, day])
+  @@map("expedition_runs")
+}
+
+model CommunityProject {
+  key      String @id
+  progress Int @default(0)
+  chapter  Int @default(0)
+  @@map("community_projects")
+}
+
+model AIQuota {
+  key       String @id
+  requests  Int @default(0)
+  reservedCents Int @default(0)
+  inputTokens Int @default(0)
+  outputTokens Int @default(0)
+  updatedAt DateTime @updatedAt
+  @@map("ai_quotas")
+}
+
+model AIResult {
+  key       String @id
+  content   String @db.Text
+  expiresAt DateTime
+  @@map("ai_results")
+}
+
+model RateBucket {
+  key      String @id
+  count    Int @default(0)
+  expiresAt DateTime
+  @@map("rate_buckets")
+}
+
+model SupportTicket {
+  id        String @id @default(cuid())
+  userId    String
+  subject   String
+  content   String @db.Text
+  status    String @default("OPEN")
+  reply     String @default("")
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("support_tickets")
+}
+
+model CommunityReport {
+  id        String @id @default(cuid())
+  reporterId String
+  targetType String
+  targetId   String
+  reason     String
+  status     String @default("OPEN")
+  createdAt  DateTime @default(now())
+  reporter User @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  @@map("community_reports")
+}
+
+model GameRoom {
+  id        String @id @default(cuid())
+  hostId    String
+  title     String
+  status    String @default("LOBBY")
+  round     Int @default(0)
+  version   Int @default(0)
+  state     String @default("{}") @db.Text
+  result    String @default("") @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  host User @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  participants GameParticipant[]
+  @@map("game_rooms")
+}
+
+model GameParticipant {
+  roomId String
+  userId String
+  joinedAt DateTime @default(now())
+  room GameRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([roomId, userId])
+  @@map("game_participants")
 }

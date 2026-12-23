@@ -1,0 +1,885 @@
+.pet-portrait.lumi-portrait {
+  --lumi-look-x: 0deg;
+  --lumi-look-y: 0deg;
+  position: relative;
+  display: block;
+  isolation: isolate;
+  width: 100%;
+  max-width: 510px;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+  filter: none;
+  color: var(--lumi-light);
+  -webkit-tap-highlight-color: transparent;
+}
+.lumi-pettable {
+  cursor: pointer;
+  border-radius: 42%;
+}
+.lumi-pettable:focus-visible {
+  outline: 2px solid var(--lumi-light);
+  outline-offset: -12px;
+}
+.lumi-pettable:active .lumi-parallax {
+  transform: perspective(850px) rotateY(var(--lumi-look-x)) scale(0.985);
+}
+.lumi-aura {
+  position: absolute;
+  inset: 9% -2% -2%;
+  z-index: -2;
+  opacity: 0.54;
+  background: radial-gradient(ellipse, var(--lumi-glow) 0%, transparent 63%);
+  filter: blur(32px);
+  transform: scale(0.85);
+  animation: lumi-aura-breathe 7s ease-in-out infinite;
+  pointer-events: none;
+}
+.lumi-shadow {
+  position: absolute;
+  width: 49%;
+  height: 5%;
+  bottom: 9%;
+  left: 25.5%;
+  background: #000915;
+  border-radius: 50%;
+  opacity: 0.55;
+  filter: blur(9px);
+  animation: lumi-shadow-breathe 5.4s ease-in-out infinite;
+}
+.lumi-parallax {
+  position: absolute;
+  inset: 0;
+  transform: perspective(850px) rotateX(var(--lumi-look-y))
+    rotateY(var(--lumi-look-x));
+  transform-origin: 50% 76%;
+  transition: transform 0.35s ease-out;
+  will-change: transform;
+}
+.lumi-idle,
+.lumi-sprite {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: 50% 83%;
+}
+.lumi-idle {
+  animation: lumi-living-breathe 5.4s ease-in-out infinite;
+}
+.lumi-art-layer {
+  position: absolute;
+  inset: 7%;
+  display: block;
+  filter: drop-shadow(0 15px 18px #03081740);
+}
+.lumi-art-layer img {
+  user-select: none;
+}
+.lumi-image-error {
+  position: absolute;
+  inset: 35% 10%;
+  font-size: 12px;
+  color: #b7c6e3;
+  line-height: 1.8;
+}
+.lumi-orbit {
+  position: absolute;
+  left: 15%;
+  bottom: 7%;
+  width: 70%;
+  height: 16%;
+  border: 1px solid color-mix(in srgb, var(--lumi-light) 28%, transparent);
+  border-radius: 50%;
+  opacity: 0.5;
+  transform: rotate(-7deg);
+  pointer-events: none;
+}
+.lumi-orbit--two {
+  left: 10%;
+  bottom: 9%;
+  width: 80%;
+  height: 13%;
+  transform: rotate(9deg);
+  opacity: 0.23;
+}
+.lumi-orbit::after {
+  content: "";
+  position: absolute;
+  top: 25%;
+  right: 4%;
+  width: 4px;
+  height: 4px;
+  background: var(--lumi-light);
+  border-radius: 50%;
+  box-shadow: 0 0 14px 3px var(--lumi-glow);
+}
+.lumi-stardust,
+.lumi-action-effects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lumi-stardust i {
+  position: absolute;
+  font-style: normal;
+  font-size: var(--spark-size);
+  left: calc(12% + var(--spark) * 15%);
+  top: var(--spark-top);
+  color: var(--lumi-light);
+  opacity: 0.5;
+  animation: lumi-drift-spark 4s ease-in-out infinite;
+  animation-delay: calc(var(--spark) * -0.7s);
+}
+.lumi-touch-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2%;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #94a8c9;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.lumi-pettable:hover .lumi-touch-hint,
+.lumi-pettable:focus-visible .lumi-touch-hint {
+  opacity: 0.8;
+}
+.lumi-portrait[data-happy="false"] .lumi-art-layer img {
+  filter: saturate(0.8) brightness(0.91);
+}
+.lumi-portrait[data-stage="0"] .lumi-idle {
+  animation: lumi-egg-sway 6s ease-in-out infinite;
+}
+.lumi-portrait[data-pose="pet"] .lumi-sprite {
+  animation: lumi-nuzzle 1.15s ease-in-out 2;
+}
+.lumi-portrait[data-pose="feed"] .lumi-sprite {
+  animation: lumi-nibble 0.55s ease-in-out 5;
+}
+.lumi-portrait[data-pose="play"] .lumi-sprite {
+  animation: lumi-play-hop 1.05s cubic-bezier(0.3, 0.1, 0.3, 1) 3;
+}
+.lumi-portrait[data-pose="train"] .lumi-sprite {
+  animation: lumi-train-pose 1.4s ease-in-out 2;
+}
+.lumi-portrait[data-pose="rest"] .lumi-sprite {
+  animation: lumi-rest-settle 4s ease-in-out 1;
+}
+.lumi-portrait[data-pose="rest"] .lumi-aura {
+  opacity: 0.25;
+}
+.lumi-portrait[data-pose="explore"] .lumi-sprite {
+  animation: lumi-explore-float 2.5s ease-in-out 1;
+}
+.lumi-portrait[data-pose="evolve"] .lumi-sprite {
+  animation: lumi-ascend 2.5s cubic-bezier(0.2, 0.7, 0.2, 1) 1;
+}
+.lumi-portrait[data-pose="evolve"] .lumi-aura {
+  animation: lumi-evolve-aura 2.8s ease-out 1;
+}
+.lumi-particles {
+  position: absolute;
+  inset: 0;
+}
+.lumi-particles i {
+  position: absolute;
+  left: 48%;
+  top: 55%;
+  font-size: 18px;
+  font-style: normal;
+  color: var(--lumi-light);
+  text-shadow: 0 0 15px var(--lumi-glow);
+  opacity: 0;
+  animation: lumi-particle-burst 1.8s ease-out both;
+  animation-delay: calc(var(--particle) * 0.045s);
+  --flight: 145px;
+}
+.lumi-portrait[data-pose="pet"] .lumi-particles i {
+  color: #f8b7db;
+  font-size: 14px;
+  --flight: 105px;
+}
+.lumi-evolution-wave {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  width: 46%;
+  aspect-ratio: 1;
+  border: 1px solid var(--lumi-light);
+  border-radius: 50%;
+  opacity: 0;
+  animation: lumi-evolution-wave 2s ease-out 1;
+}
+.lumi-evolution-wave--second {
+  animation-delay: 0.32s;
+}
+.lumi-sleep {
+  position: absolute;
+  right: 23%;
+  top: 24%;
+  color: #c2c9ee;
+}
+.lumi-sleep i {
+  position: absolute;
+  font-style: normal;
+  opacity: 0;
+  animation: lumi-sleep-float 2.4s ease-out infinite;
+}
+.lumi-sleep i:nth-child(2) {
+  animation-delay: 0.75s;
+}
+.lumi-sleep i:nth-child(3) {
+  animation-delay: 1.5s;
+}
+.pet-portrait.lumi-portrait--compact {
+  max-width: 170px;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.lumi-portrait--compact .lumi-idle,
+.lumi-portrait--compact .lumi-aura,
+.lumi-portrait--compact .lumi-shadow {
+  animation: none;
+}
+.lumi-portrait--compact .lumi-aura {
+  inset: 15%;
+  opacity: 0.3;
+  filter: blur(14px);
+}
+.lumi-portrait--compact .lumi-orbit {
+  display: none;
+}
+.lumi-portrait--compact .lumi-art-layer {
+  inset: 1%;
+}
+.lumi-portrait--compact .lumi-shadow {
+  bottom: 2%;
+  height: 4%;
+}
+.pet-stage.lumi-habitat {
+  min-height: 560px;
+  padding: 24px 0 12px;
+  background:
+    radial-gradient(ellipse at 50% 64%, #1d345655, transparent 67%),
+    radial-gradient(ellipse at 7% 14%, #4266a926, transparent 35%),
+    linear-gradient(180deg, #080e1d, #101c31 77%, #0b1223);
+  border-color: #344b6b;
+  isolation: isolate;
+}
+.lumi-habitat .pet-portrait {
+  width: 92%;
+  max-width: 520px;
+  margin-top: 18px;
+  z-index: 2;
+}
+.lumi-habitat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.36;
+  background-image:
+    radial-gradient(circle, #b9d6ff 1px, transparent 1.6px),
+    radial-gradient(circle, #8fa8d6 0.7px, transparent 1.2px);
+  background-size:
+    101px 113px,
+    67px 89px;
+  background-position:
+    15px 10px,
+    42px 28px;
+  mask-image: linear-gradient(#000, transparent 85%);
+  pointer-events: none;
+}
+.pet-stage.lumi-habitat::after {
+  bottom: 9%;
+  height: 65px;
+  left: 8%;
+  right: 8%;
+  border-color: #829fd330;
+  box-shadow: 0 0 50px #6c95cd19;
+}
+.lumi-habitat.moon-garden {
+  background:
+    radial-gradient(ellipse at 50% 64%, #856ab642, transparent 65%),
+    radial-gradient(circle at 18% 20%, #bcc3f729, transparent 17%),
+    linear-gradient(#100f24, #1e1b38 78%, #101023);
+}
+.lumi-habitat.nebula-room {
+  background:
+    radial-gradient(ellipse at 69% 42%, #986e9b3b, transparent 60%),
+    radial-gradient(ellipse at 24% 77%, #5174b532, transparent 65%),
+    linear-gradient(#140d24, #251a35 78%, #110e24);
+}
+.lumi-habitat-topline {
+  position: absolute;
+  top: 22px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  z-index: 3;
+  pointer-events: none;
+}
+.lumi-habitat-topline .pet-stage-label {
+  position: static;
+  font-size: 9px;
+  letter-spacing: 0.23em;
+  color: #a2b4d2;
+}
+.lumi-live-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid #9fc6ff28;
+  background: #14233b80;
+  border-radius: 20px;
+  font-size: 8px;
+  letter-spacing: 0.13em;
+  color: #acc3e4;
+}
+.lumi-live-badge::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #b7e5d2;
+  box-shadow: 0 0 9px #a7dfc9;
+}
+.lumi-habitat-caption {
+  position: absolute;
+  bottom: 17px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  color: #6d83a5;
+  pointer-events: none;
+  z-index: 3;
+}
+.lumi-speech {
+  position: absolute;
+  bottom: 40px;
+  left: 8%;
+  right: 8%;
+  text-align: center;
+  padding: 10px 16px;
+  border: 1px solid #789dc43d;
+  background: #0b172ce8;
+  backdrop-filter: blur(15px);
+  border-radius: 20px;
+  color: #cedef6;
+  font-size: 11px;
+  line-height: 1.7;
+  z-index: 4;
+  box-shadow: 0 10px 30px #05081750;
+  animation: lumi-speech-arrive 0.35s ease-out;
+}
+.lumi-habitat[data-reaction="evolve"] {
+  border-color: #c9c7fa99;
+}
+.lumi-habitat[data-reaction="rest"] {
+  filter: saturate(0.88);
+}
+.lumi-evolution-track .evolution-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  background: linear-gradient(160deg, #151e32, #0c1322);
+  text-align: center;
+  opacity: 1;
+  min-width: 0;
+  overflow: hidden;
+  transition:
+    border-color 0.25s,
+    transform 0.25s,
+    background 0.25s;
+}
+.lumi-evolution-track .evolution-step:hover {
+  transform: translateY(-4px);
+  border-color: #7696c7;
+}
+.lumi-evolution-track .evolution-step:focus-visible {
+  outline: 2px solid #d6ddff;
+  outline-offset: 4px;
+}
+.lumi-evolution-track .evolution-step.current {
+  border-color: #8cb9ff;
+  box-shadow: inset 0 0 30px #6ca7ff12;
+}
+.lumi-evolution-number {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: #657b9d;
+}
+.lumi-evolution-name {
+  font-size: 12px;
+  color: #cedcf0;
+  margin-top: 4px;
+}
+.lumi-evolution-xp {
+  font-size: 10px;
+  color: #7d94b7;
+  margin-top: 4px;
+}
+.lumi-evolution-view {
+  font-size: 9px;
+  color: #a5bee2;
+  opacity: 0;
+  transition: opacity 0.2s;
+  margin-top: 8px;
+}
+.evolution-step:hover .lumi-evolution-view,
+.evolution-step:focus-visible .lumi-evolution-view {
+  opacity: 1;
+}
+.lumi-gallery-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid #5976a355;
+  border-radius: 28px;
+  width: min(760px, 94vw);
+  max-height: 94dvh;
+  color: #e9edf8;
+  background: radial-gradient(ellipse at 50% 45%, #24324c, #0d1526 65%);
+  box-shadow: 0 30px 130px #0009;
+  overflow: auto;
+}
+.lumi-gallery-dialog::backdrop {
+  background: #030711d9;
+  backdrop-filter: blur(12px);
+}
+.lumi-gallery-body {
+  padding: 24px 30px;
+  text-align: center;
+}
+.lumi-gallery-body > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: left;
+  gap: 20px;
+}
+.lumi-gallery-body h2 {
+  font-size: 25px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+.lumi-gallery-close,
+.lumi-gallery-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  background: #142039;
+  border: 1px solid #3c5275;
+  color: #c2d7f6;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+}
+.lumi-gallery-close:hover,
+.lumi-gallery-arrow:hover {
+  background: #294065;
+}
+.lumi-gallery-art {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -8px;
+}
+.lumi-gallery-art .pet-portrait {
+  max-width: 500px;
+}
+.lumi-gallery-arrow {
+  font-size: 29px;
+  width: 34px;
+  height: 34px;
+}
+.lumi-gallery-art--4 {
+  background: radial-gradient(ellipse, #bca87b12, transparent 68%);
+}
+.lumi-gallery-subtitle {
+  color: #d3def0;
+  font-size: 14px;
+  margin-top: -8px;
+}
+.lumi-gallery-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 17px 0;
+}
+.lumi-gallery-dots button {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 0;
+  opacity: 0.35;
+  cursor: pointer;
+  transition:
+    opacity 0.2s,
+    box-shadow 0.2s;
+}
+.lumi-gallery-dots button.selected {
+  opacity: 1;
+  box-shadow: 0 0 0 4px #c5d8ff18;
+}
+.lumi-gallery-description {
+  font-size: 12px;
+  color: #a7bedc;
+  margin: 10px 0;
+}
+.lumi-gallery-body > .muted {
+  font-size: 10px;
+  color: #7287a9;
+}
+.hero-station > .lumi-portrait {
+  width: 100%;
+  max-width: 470px;
+  justify-self: center;
+}
+.hero-station .lumi-portrait .lumi-art-layer {
+  inset: 0;
+}
+.hero-station .lumi-shadow {
+  bottom: 4%;
+}
+@keyframes lumi-living-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-7px) scale(1.012);
+  }
+  72% {
+    transform: translateY(-2px) scale(1.003);
+  }
+}
+@keyframes lumi-egg-sway {
+  0%,
+  100% {
+    transform: rotate(-1deg) translateY(0);
+  }
+  50% {
+    transform: rotate(1.3deg) translateY(-7px);
+  }
+}
+@keyframes lumi-aura-breathe {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.87);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.05);
+  }
+}
+@keyframes lumi-shadow-breathe {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.55;
+  }
+  45% {
+    transform: scaleX(0.88);
+    opacity: 0.37;
+  }
+}
+@keyframes lumi-drift-spark {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: translateY(4px) scale(0.7);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateY(-8px) scale(1);
+  }
+}
+@keyframes lumi-nuzzle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-4deg) translateY(3px);
+  }
+  65% {
+    transform: rotate(3deg) translateY(-2px);
+  }
+}
+@keyframes lumi-nibble {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  45% {
+    transform: translateY(5px) scaleY(0.985);
+  }
+  75% {
+    transform: translateY(-2px) rotate(-0.6deg);
+  }
+}
+@keyframes lumi-play-hop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  20% {
+    transform: translateY(4px) scaleY(0.97);
+  }
+  50% {
+    transform: translateY(-30px) rotate(3deg);
+  }
+  75% {
+    transform: translateY(-7px) rotate(-2deg);
+  }
+}
+@keyframes lumi-train-pose {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  30% {
+    transform: scale(1.035) rotate(-3deg);
+  }
+  70% {
+    transform: scale(1.02) rotate(2deg);
+  }
+}
+@keyframes lumi-rest-settle {
+  0% {
+    transform: translateY(0);
+  }
+  20%,
+  80% {
+    transform: translateY(12px) rotate(-4deg) scale(0.98);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes lumi-explore-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translate(12px, -18px) rotate(3deg);
+  }
+  68% {
+    transform: translate(-9px, -8px) rotate(-3deg);
+  }
+}
+@keyframes lumi-ascend {
+  0% {
+    transform: translateY(0) scale(0.95);
+    filter: brightness(1.5);
+  }
+  35% {
+    transform: translateY(-24px) scale(1.04);
+    filter: brightness(1.2);
+  }
+  75% {
+    transform: translateY(-5px) scale(1.015);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+@keyframes lumi-evolve-aura {
+  0% {
+    opacity: 0.2;
+    transform: scale(0.4);
+  }
+  40% {
+    opacity: 0.95;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 0.4;
+    transform: scale(0.9);
+  }
+}
+@keyframes lumi-particle-burst {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--particle-angle)) translateX(25px)
+      rotate(calc(-1 * var(--particle-angle))) scale(0.4);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--particle-angle)) translateX(var(--flight))
+      rotate(calc(-1 * var(--particle-angle))) scale(0.7);
+  }
+}
+@keyframes lumi-evolution-wave {
+  0% {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2);
+  }
+}
+@keyframes lumi-sleep-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 12px) scale(0.7);
+  }
+  30% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(24px, -45px) scale(1.3);
+  }
+}
+@keyframes lumi-speech-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 1000px) {
+  .pet-stage.lumi-habitat {
+    min-height: 510px;
+  }
+  .hero-station > .lumi-portrait {
+    max-width: 400px;
+  }
+}
+@media (max-width: 640px) {
+  .pet-stage.lumi-habitat {
+    min-height: 405px;
+    padding: 20px 0 10px;
+  }
+  .lumi-habitat .pet-portrait {
+    width: 98%;
+    max-width: 370px;
+    margin-top: 13px;
+  }
+  .lumi-habitat-topline {
+    top: 16px;
+    left: 16px;
+    right: 16px;
+  }
+  .lumi-habitat-topline .pet-stage-label {
+    font-size: 7px;
+    letter-spacing: 0.15em;
+  }
+  .lumi-live-badge {
+    font-size: 7px;
+    padding: 4px 7px;
+  }
+  .lumi-speech {
+    bottom: 31px;
+    left: 5%;
+    right: 5%;
+    font-size: 10px;
+    padding: 8px 12px;
+  }
+  .lumi-evolution-track {
+    gap: 6px;
+  }
+  .lumi-evolution-track .evolution-step {
+    padding: 15px 2px 9px;
+  }
+  .lumi-evolution-number {
+    top: 5px;
+    left: 7px;
+    font-size: 7px;
+  }
+  .lumi-evolution-name {
+    font-size: 9px;
+  }
+  .lumi-evolution-xp {
+    font-size: 8px;
+  }
+  .lumi-evolution-view {
+    display: none;
+  }
+  .lumi-gallery-body {
+    padding: 20px 15px;
+  }
+  .lumi-gallery-body h2 {
+    font-size: 22px;
+  }
+  .lumi-gallery-art {
+    margin: 0 -4px;
+  }
+  .lumi-gallery-arrow {
+    width: 28px;
+    height: 28px;
+    font-size: 24px;
+  }
+  .lumi-gallery-art .pet-portrait {
+    width: calc(100% - 56px);
+  }
+  .lumi-gallery-dialog {
+    border-radius: 22px;
+  }
+  .lumi-gallery-subtitle {
+    font-size: 12px;
+  }
+  .lumi-gallery-description {
+    font-size: 10px;
+  }
+  .hero-station > .lumi-portrait {
+    position: absolute;
+    right: -25px;
+    bottom: -10px;
+    width: 280px;
+    max-width: 280px;
+    opacity: 0.72;
+  }
+  .lumi-touch-hint {
+    font-size: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lumi-portrait *,
+  .lumi-speech {
+    animation: none !important;
+    transition: none !important;
+  }
+  .lumi-parallax,
+  .lumi-idle,
+  .lumi-sprite {
+    transform: none !important;
+  }
+  .lumi-action-effects {
+    display: none;
+  }
+  .lumi-evolution-track .evolution-step:hover {
+    transform: none;
+  }
+}

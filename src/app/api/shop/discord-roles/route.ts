@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getDiscordRoleShop, getRoleStatuses, queueRoleGrant } from "@/lib/bot-db";
+import { getDiscordRoleShop, getRoleStatuses, queueRoleGrant, isBotDatabaseAvailable } from "@/lib/bot-db";
 import { awardBadge, syncBadges } from "@/lib/badges";
 
 async function getDiscordId(userId: string): Promise<string | null> {
@@ -14,25 +14,29 @@ async function getDiscordId(userId: string): Promise<string | null> {
 
 export async function GET() {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const discordId = await getDiscordId(session.user.id);
-  if (!discordId) {
-    return NextResponse.json({ linked: false, items: [], sitePoints: 0 });
+  const userId = session?.user?.id;
+  const discordId = userId ? await getDiscordId(userId) : null;
+  if (!userId || !discordId) {
+    const items = await getDiscordRoleShop();
+    return NextResponse.json({
+      linked: false, integrationAvailable: isBotDatabaseAvailable(), sitePoints: 0,
+      items: items.map((item) => ({ ...item, owned: false, pending: false })),
+    });
   }
 
   const [items, statuses, user] = await Promise.all([
     getDiscordRoleShop(),
     getRoleStatuses(discordId),
-    prisma.user.findUnique({ where: { id: session.user.id }, select: { points: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { points: true } }),
   ]);
-  syncBadges(session.user.id).catch(() => {});
+  syncBadges(userId).catch(() => {});
 
   const ownedSet = new Set(statuses.owned);
   const pendingSet = new Set(statuses.pending);
 
   return NextResponse.json({
     linked: true,
+    integrationAvailable: isBotDatabaseAvailable(),
     sitePoints: user?.points ?? 0,
     items: items.map((it) => ({
       ...it,
@@ -45,6 +49,8 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 });
+  if (!isBotDatabaseAvailable())
+    return NextResponse.json({ error: "로컬 모드에서는 Discord 역할 구매를 사용할 수 없어요." }, { status: 503 });
 
   const { roleId } = await req.json();
   if (!roleId || typeof roleId !== "string")

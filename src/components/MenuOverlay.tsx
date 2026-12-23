@@ -16,6 +16,19 @@ type Section = { category: string; items: MenuItem[] };
 
 const BASE_SECTIONS: Section[] = [
   {
+    category: "ASTRA UNIVERSE",
+    items: [
+      { num: "✦", title: "STATION", sub: "우주 정거장", href: "/station", tag: "NEW" },
+      { num: "✦", title: "LUMI", sub: "펫 · 돌봄 · 진화", href: "/pets" },
+      { num: "✦", title: "HUB", sub: "개발 · 외주 · 홍보 · 친목", href: "/hub" },
+      { num: "✦", title: "QUESTS", sub: "일일 퀘스트 & 포인트", href: "/quests" },
+      { num: "✦", title: "EXPLORE", sub: "공동 탐험", href: "/explore" },
+      { num: "✦", title: "AI CONTROL", sub: "AI 관제사 & 창작 도구", href: "/assistant" },
+      { num: "✦", title: "PEOPLE", sub: "항해자 & 우주 편지", href: "/community" },
+      { num: "✦", title: "GAMES", sub: "함께하는 별빛 추리", href: "/games" },
+    ],
+  },
+  {
     category: "COMMUNITY",
     items: [
       { num: "01", title: "BOARD",         sub: "게시판 & 토론",    href: "/board" },

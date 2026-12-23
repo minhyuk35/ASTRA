@@ -3,18 +3,21 @@ import DiscordProvider from "next-auth/providers/discord";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import type { NextAuthOptions } from "next-auth";
+import { getAuthSecret } from "../../scripts/db-config.cjs";
+import { grantWelcome } from "@/lib/welcome";
 
 export const authOptions: NextAuthOptions = {
+  secret: getAuthSecret(),
   adapter: PrismaAdapter(prisma),
   providers: [
-    GoogleProvider({
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? [GoogleProvider({
       clientId:     process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-    }),
-    DiscordProvider({
+    })] : []),
+    ...(process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET ? [DiscordProvider({
       clientId:     process.env.DISCORD_CLIENT_ID!,
       clientSecret: process.env.DISCORD_CLIENT_SECRET!,
-    }),
+    })] : []),
   ],
   session: { strategy: "database" },
   pages: {
@@ -55,6 +58,7 @@ export const authOptions: NextAuthOptions = {
   events: {
     // 신규 가입 시 handle 이 비어 있으면 랜덤 핸들을 자동 발급(중복 시 재시도).
     async createUser({ user }) {
+      await prisma.$transaction((tx) => grantWelcome(tx, user.id));
       const existing = await prisma.user.findUnique({
         where: { id: user.id },
         select: { handle: true },

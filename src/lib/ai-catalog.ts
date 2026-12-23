@@ -1,0 +1,73 @@
+export const AI_MODES = [
+  {
+    key: "guide",
+    title: "ASTRA 관제사",
+    icon: "✳",
+    description: "기능을 찾고 오늘 할 일을 추천받아요.",
+    prompt: "처음 왔어요. 웹에서 무엇을 하면 좋을까요?",
+  },
+  {
+    key: "briefing",
+    title: "귀환 브리핑",
+    icon: "⌁",
+    description: "최근 공지와 커뮤니티 소식을 정리해요.",
+    prompt: "최근 일주일 소식을 알려줘.",
+  },
+  {
+    key: "match",
+    title: "첫 항해 매칭",
+    icon: "☄",
+    description: "관심사와 일정에 맞는 모집글을 찾아요.",
+    prompt: "웹 개발과 AI에 관심 있고 평일 저녁에 함께할 모임을 찾고 있어요.",
+  },
+  {
+    key: "listing-draft",
+    title: "모집·홍보 도우미",
+    icon: "↗",
+    description: "개발·외주·서비스 소개를 읽기 좋은 초안으로.",
+    prompt:
+      "주말에 만들 AI 사이드 프로젝트의 프론트엔드 동료를 모집하는 글을 써줘.",
+  },
+  {
+    key: "pet-chat",
+    title: "루미와 대화",
+    icon: "✦",
+    description: "지금의 성장과 기분을 아는 나의 루미.",
+    prompt: "루미야, 오늘 기분 어때?",
+  },
+  {
+    key: "pet-diary",
+    title: "펫 항해 일지",
+    icon: "☽",
+    description: "실제 돌봄 기록을 루미의 편지로 남겨요.",
+    prompt: "오늘 함께한 일을 짧은 일기로 써줘.",
+  },
+  {
+    key: "guild-chronicle",
+    title: "별자리 연대기",
+    icon: "✧",
+    description: "우리 길드의 실제 공개 활동을 돌아봐요.",
+    prompt: "우리 길드의 이번 달 이야기를 정리해줘.",
+  },
+  {
+    key: "mafia-recap",
+    title: "추리 사건 수첩",
+    icon: "◈",
+    description: "종료된 웹 추리 게임과 공유된 봇 게임을 복기해요.",
+    prompt: "끝난 게임의 단서와 결과를 복기해줘.",
+  },
+  {
+    key: "cosmos",
+    title: "우주 편지 공명",
+    icon: "⊹",
+    description: "동의받은 편지에서 작은 공동 이야기를 만들어요.",
+    prompt: "공동 창작을 허용한 우주 편지들을 짧은 이야기로 엮어줘.",
+  },
+  {
+    key: "story",
+    title: "탐험 이야기",
+    icon: "⌘",
+    description: "우리 정거장의 실제 복구 진행을 서사로.",
+    prompt: "지금의 공동 탐험을 한 편의 항해 이야기로 써줘.",
+  },
+] as const;

@@ -8,10 +8,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const LINES = [
-  "ASTRA는 단순한 Discord 서버가 아니에요.",
+  "ASTRA는 만들고 만나는 사람들의 작은 우주예요.",
   "빛이 기억처럼 흐르는 이곳에서 새로운 인연을 만나보세요.",
-  "길드를 창설하고, 경제 활동을 즐기고,",
-  "매일 출석하며 당신만의 우주 이야기를 써내려가세요.",
+  "프로젝트 동료를 찾고, 별여우 루미를 돌보고,",
+  "매일의 작은 탐험으로 당신만의 우주 이야기를 써내려가세요.",
   "우리는 당신이 잊고 있던 공간을 돌려드려요.",
 ];
 

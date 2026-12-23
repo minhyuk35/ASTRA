@@ -1,8 +1,13 @@
 import { Pool } from "pg";
+import { getDatabaseMode } from "../../scripts/db-config.cjs";
 
 const GUILD_ID = "1232514888841166859";
 
 let pool: Pool | null = null;
+
+export function isBotDatabaseAvailable(): boolean {
+  return getDatabaseMode() === "postgres" && !!process.env.DISCORD_DATABASE_URL;
+}
 
 function getPool(): Pool {
   if (!pool) {
@@ -12,6 +17,7 @@ function getPool(): Pool {
 }
 
 export async function getDiscordPoints(discordUserId: string): Promise<number> {
+  if (!isBotDatabaseAvailable()) return 0;
   try {
     const client = await getPool().connect();
     try {
@@ -29,6 +35,7 @@ export async function getDiscordPoints(discordUserId: string): Promise<number> {
 }
 
 export async function deductDiscordPoints(discordUserId: string, amount: number): Promise<boolean> {
+  if (!isBotDatabaseAvailable()) return false;
   try {
     const client = await getPool().connect();
     try {
@@ -56,6 +63,7 @@ export type DiscordRoleItem = {
 };
 
 export async function getDiscordRoleShop(): Promise<DiscordRoleItem[]> {
+  if (!isBotDatabaseAvailable()) return [];
   try {
     const client = await getPool().connect();
     try {
@@ -82,6 +90,7 @@ export async function getDiscordRoleShop(): Promise<DiscordRoleItem[]> {
 
 // 보유(done)/대기(pending) 역할 id 목록
 export async function getRoleStatuses(discordUserId: string): Promise<{ owned: string[]; pending: string[] }> {
+  if (!isBotDatabaseAvailable()) return { owned: [], pending: [] };
   try {
     const client = await getPool().connect();
     try {
@@ -111,6 +120,7 @@ export async function queueRoleGrant(args: {
   siteUserId: string;
   refundPoints: number;
 }): Promise<boolean> {
+  if (!isBotDatabaseAvailable()) return false;
   const grantId = `site_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
   try {
     const client = await getPool().connect();

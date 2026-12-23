@@ -9,7 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const BODY_LINES = [
   "길드를 창설하고 동료들과 함께 성장하세요.",
-  "MoneyLab에서 SGC 코인을 사고팔아요.",
+  "작은 루미를 키우고 공동 탐험을 떠나요.",
   "매일 출석 체크로 포인트를 쌓아가세요.",
   "ASTRA는 당신이 돌아올 이유를 만들어요.",
 ];

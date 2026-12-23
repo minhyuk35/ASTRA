@@ -1,10 +1,16 @@
 "use client";
 
-import { signIn } from "next-auth/react";
+import { getProviders, signIn } from "next-auth/react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import NativeAuthForm from "@/components/platform/NativeAuthForm";
 
 export default function LoginPage() {
+  const [googleEnabled, setGoogleEnabled] = useState(false);
+  useEffect(() => {
+    getProviders().then((providers) => setGoogleEnabled(!!providers?.google)).catch(() => {});
+  }, []);
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-6" style={{ background: "#050508" }}>
       <div
@@ -45,10 +51,12 @@ export default function LoginPage() {
           </Link>
         </p>
 
-        <button
+        <NativeAuthForm />
+        {googleEnabled && <button
+          disabled={!googleEnabled}
           onClick={() => {
             sessionStorage.setItem("pending_auth", "1");
-            signIn("google", { callbackUrl: "/" });
+            signIn("google", { callbackUrl: "/station" });
           }}
           className="w-full py-3.5 flex items-center justify-center gap-3 text-[10px] font-light transition-all duration-200 hover:bg-[rgba(255,255,255,0.05)] active:scale-[0.99]"
           style={{ letterSpacing: "0.32em", color: "rgba(255,255,255,0.60)", border: "1px solid rgba(255,255,255,0.12)" }}
@@ -60,7 +68,8 @@ export default function LoginPage() {
             <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="rgba(255,255,255,0.55)" />
           </svg>
           CONTINUE WITH GOOGLE
-        </button>
+        </button>}
+
 
         <Link
           href="/"

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getDiscordPoints, deductDiscordPoints } from "@/lib/bot-db";
+import { getDiscordPoints, deductDiscordPoints, isBotDatabaseAvailable } from "@/lib/bot-db";
 
 // 전환 비율: DISCORD 100pts → ASTRA 1pt (1,000 Discord = 10 ASTRA)
 const CONVERT_RATE = 100;
@@ -18,6 +18,11 @@ export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  if (!isBotDatabaseAvailable()) {
+    const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { points: true } });
+    return NextResponse.json({ discordPoints: null, sitePoints: user?.points ?? 0, integrationAvailable: false });
+  }
+
   const discordId = await getDiscordId(session.user.id);
   if (!discordId) return NextResponse.json({ discordPoints: null, sitePoints: 0 });
 
@@ -32,6 +37,8 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isBotDatabaseAvailable())
+    return NextResponse.json({ error: "로컬 모드에서는 Discord 포인트 환전을 사용할 수 없어요." }, { status: 503 });
 
   const { amount } = await req.json();
   if (!amount || typeof amount !== "number" || amount < 1)

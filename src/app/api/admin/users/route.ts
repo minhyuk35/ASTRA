@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
+import { getDatabaseMode } from "../../../../../scripts/db-config.cjs";
 
 export async function GET(req: NextRequest) {
   if (!(await isAdminAuthenticated()))
@@ -9,15 +10,17 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const q = searchParams.get("q") ?? "";
   const role = searchParams.get("role") ?? "";
+  // SQLite does not support Prisma's PostgreSQL-only QueryMode field.
+  const search = { contains: q, ...(getDatabaseMode() === "postgres" ? { mode: "insensitive" as const } : {}) };
 
   const users = await prisma.user.findMany({
     where: {
       ...(q && {
         OR: [
-          { nickname: { contains: q, mode: "insensitive" } },
-          { handle:   { contains: q, mode: "insensitive" } },
-          { email:    { contains: q, mode: "insensitive" } },
-          { name:     { contains: q, mode: "insensitive" } },
+          { nickname: search },
+          { handle: search },
+          { email: search },
+          { name: search },
         ],
       }),
       ...(role && { role: role as "ADMIN" | "MANAGER" | "USER" }),

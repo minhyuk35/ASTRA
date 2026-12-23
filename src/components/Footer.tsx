@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { usePathname } from "next/navigation";
 
@@ -39,6 +40,7 @@ export default function Footer() {
         </p>
 
         {/* Legal */}
+        <div className="flex gap-4 text-xs text-white/40"><Link href="/station">정거장</Link><Link href="/support">문의하기</Link><Link href="/moneylab">포인트</Link></div>
         <p
           className="text-white/15 text-[10px] font-light"
           style={{ letterSpacing: "0.1em" }}

@@ -9,7 +9,7 @@ import { ease, fadeUp, staggerContainer } from "@/lib/animations";
 
 const FEATURE_CARDS = [
   { label: "GUILD",     title: "길드 시스템",  desc: "팀을 만들고 함께 성장하세요."      },
-  { label: "ECONOMY",   title: "MoneyLab",    desc: "포인트와 코인을 거래하세요."        },
+  { label: "LUMI",      title: "루미의 방",    desc: "작은 별여우와 함께 자라요."        },
   { label: "COMMUNITY", title: "친목 공간",    desc: "매일 새로운 만남이 기다려요."       },
 ];
 
@@ -109,16 +109,16 @@ export default function HeroSection() {
           className="mt-7 text-white/42 font-light max-w-sm"
           style={{ fontSize: "clamp(0.9rem, 1.4vw, 1.05rem)", lineHeight: 1.75, fontFamily: "var(--font-korean)" }}
         >
-          우주를 닮은 Discord 커뮤니티, ASTRA.<br />
-          새로운 인연과 모험이 당신을 기다리고 있어요.
+          만들고, 만나고, 작은 별을 키우는 ASTRA.<br />
+          당신의 다음 프로젝트와 인연이 기다리고 있어요.
         </motion.p>
 
         <motion.div variants={fadeUp} className="mt-11">
-          <button className="text-white/55 hover:text-white/85 transition-colors duration-500">
+          <a href="/station" className="text-white/55 hover:text-white/85 transition-colors duration-500">
             <span className="text-xs font-light" style={{ letterSpacing: "0.26em", fontFamily: "var(--font-korean)" }}>
               [ 탐험 시작하기 ]
             </span>
-          </button>
+          </a>
         </motion.div>
       </motion.div>
 

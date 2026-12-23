@@ -36,6 +36,7 @@ export default function ShopPage() {
 
   // 디스코드 서버 역할
   const [drLinked, setDrLinked] = useState<boolean | null>(null);
+  const [drAvailable, setDrAvailable] = useState<boolean | null>(null);
   const [dRoles,   setDRoles]   = useState<DRole[]>([]);
   const [drBusy,   setDrBusy]   = useState<string | null>(null);
   const [drMsg,    setDrMsg]    = useState<{ id: string; text: string; ok: boolean } | null>(null);
@@ -47,6 +48,7 @@ export default function ShopPage() {
     fetch("/api/shop/discord-roles").then((r) => (r.ok ? r.json() : null)).then((d) => {
       if (!d) return;
       setDrLinked(!!d.linked);
+      setDrAvailable(d.integrationAvailable !== false);
       setDRoles(d.items ?? []);
     }).catch(() => {});
 
@@ -235,7 +237,9 @@ export default function ShopPage() {
           <span className="text-white/18 text-[9px] font-light" style={{ letterSpacing: "0.16em" }}>사이트 포인트로 구매 · 디스코드에 자동 지급</span>
         </div>
 
-        {drLinked === false ? (
+        {drAvailable === false ? (
+          <p className="border border-white/10 p-6 text-xs leading-6 text-white/40">Discord 역할 상점은 현재 연결이 쉬고 있어요. 위의 프로필 아이템은 둘러볼 수 있어요.</p>
+        ) : drLinked === false ? (
           <div className="p-10 text-center" style={{ background: "#050508", border: "1px solid rgba(255,255,255,0.06)" }}>
             <p className="text-white/55 text-sm font-light mb-2">디스코드 연동이 필요합니다</p>
             <p className="text-white/25 text-[10px] font-light mb-6" style={{ letterSpacing: "0.15em" }}>

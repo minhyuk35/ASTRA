@@ -50,6 +50,12 @@ Thumbs.db
 
 /src/generated/prisma
 .vercel
-.env*
 
 *.txt
+
+# Generated SQLite schema and local databases
+/prisma/local/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal

@@ -5,7 +5,7 @@ import SessionWrapper from "@/components/SessionWrapper";
 export const metadata: Metadata = {
   title: "ASTRA — 별들 사이의 커뮤니티",
   description:
-    "우주를 닮은 Discord 친목 커뮤니티, ASTRA. 길드를 만들고, 새로운 인연과 모험을 시작하세요.",
+    "개발 협업, 외주와 홍보, 친목, AI와 펫 육성이 함께하는 ASTRA. Discord 없이도 나만의 우주를 시작하세요.",
   openGraph: {
     title: "ASTRA",
     description: "The dark was never empty.",

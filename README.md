@@ -10,7 +10,7 @@
 행성 기반 3D 네비게이션, 길드 시스템, 자체 경제 생태계, Discord OAuth까지<br>
 커뮤니티 운영에 필요한 모든 것을 하나의 웹 플랫폼으로 통합했습니다.
 
-[![Next.js](https://img.shields.io/badge/Next.js_15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js_14-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Three.js](https://img.shields.io/badge/Three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
 [![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](https://www.prisma.io/)
@@ -25,6 +25,16 @@
 ---
 
 ## 개요
+
+### 웹 커뮤니티 확장 (2026-10-28)
+
+**Discord 없이 가입하고 즐기는 웹 플랫폼**으로 확장했습니다. `/station`에서 시작하세요. 자체 이메일·비밀번호 가입, 별여우 루미 한 종의 5단계 진화, 먹이·방 상점, 출석·퀘스트·포인트, 개발·외주·홍보·친목 허브, 공동 탐험, 친구와 하는 웹 추리, 비공개 문의와 10가지 AI 도구를 제공합니다.
+
+- [구현된 기능·육성 규칙·설정·검증](docs/PLATFORM.md)
+- [추가 콘텐츠 기획 12가지](docs/NEXT-IDEAS.md)
+- 관련 봇의 선택 연동: `D:\GitHub\SIGN_Bot\docs\ASTRA-WEB.md`
+
+아래 소개에는 기존 Discord 플랫폼의 기능도 함께 기록되어 있습니다. 현재 웹 콘텐츠와 실제 동작 범위는 위 구현 안내를 참고하세요.
 
 ASTRA는 Discord 커뮤니티를 위해 설계한 우주 테마 커뮤니티 플랫폼입니다. 단순 소개 페이지가 아닌, 길드 결성·포인트 경제·공지 게시판·실시간 채팅·프로필까지 실제 커뮤니티 운영에 필요한 기능을 웹에서 통합 제공합니다.
 
@@ -44,7 +54,7 @@ ASTRA는 Discord 커뮤니티를 위해 설계한 우주 테마 커뮤니티 플
 | Venus | MoneyLab (자체 화폐 경제) |
 | Earth | 커뮤니티 게시판 |
 | Mars | 길드 시스템 |
-| Jupiter | ASTRA BOT |
+| Jupiter | 루미 & AI · 웹 추리 |
 | Saturn | 이벤트 & 공지 |
 | Uranus | 유저 프로필 |
 | Neptune | 포트폴리오 |
@@ -55,7 +65,7 @@ ASTRA는 Discord 커뮤니티를 위해 설계한 우주 테마 커뮤니티 플
 
 ### 💰 MoneyLab (포인트 경제)
 
-커뮤니티 전용 화폐(SGC) 시스템. 출석, 게시판 활동, 길드 기여로 포인트를 획득하고 인벤토리 아이템 구매에 사용합니다. SGC 시세는 DB에 기록되어 변동 흐름을 추적할 수 있습니다. Discord 봇과 포인트 DB를 공유해 웹과 봇 간 잔액이 실시간 동기화됩니다.
+웹 활동 포인트 시스템. 출석, 퀘스트, 게시판, 펫·공동 탐험과 추리 게임으로 포인트를 획득하고 펫 먹이·방, 프로필 아이템, 허브 추천 노출에 사용합니다. MoneyLab에는 실제 잔액과 보상·구매 기록을 표시합니다. 기존 Discord 포인트 전환은 PostgreSQL 모드의 별도 선택 연결이며 로컬 모드에서는 비활성화합니다.
 
 ### 📢 공지 시스템
 
@@ -83,15 +93,15 @@ Discord 아바타와 핸들이 자동 동기화되는 유저 프로필. Roblox �
 
 | 분류 | 기술 |
 |------|------|
-| 프레임워크 | Next.js 15 (App Router) |
+| 프레임워크 | Next.js 14 (App Router) |
 | 언어 | TypeScript |
 | 3D 렌더링 | Three.js · React Three Fiber · @react-three/drei |
 | 지도 데이터 | TopoJSON · world-atlas |
 | 애니메이션 | Framer Motion · GSAP |
 | ORM | Prisma |
-| 데이터베이스 | PostgreSQL |
-| 인증 | NextAuth.js v5 + Discord OAuth 2.0 |
-| 스타일 | Tailwind CSS v4 |
+| 데이터베이스 | SQLite (기본 로컬) · PostgreSQL (선택) |
+| 인증 | 웹 자체 가입 · NextAuth.js v4 · 선택 OAuth |
+| 스타일 | Tailwind CSS v3 |
 
 ---
 
@@ -152,15 +162,64 @@ src/
 
 ## 환경 변수
 
-메인 화면과 기본 태양계 콘텐츠는 로그인 없이 둘러볼 수 있습니다. 로그인·회원가입은 상단 버튼에서 선택합니다. DB에 저장된 게시글과 계정 기능은 DB 연결이 필요합니다.
+기본 실행은 **로컬 SQLite**입니다. DB 서버·유료 서비스·OAuth 키 없이 비회원으로 메인, 게시판, 공지, 길드, 우주 편지, MoneyLab과 상점을 둘러볼 수 있습니다. 글쓰기·구매·길드 가입·개인 쪽지·계정 설정은 기존 인증을 유지합니다.
+
+```powershell
+npm install
+npm run dev
+```
+
+`dev`가 Prisma Client와 SQLite 테이블을 자동으로 준비합니다. 기본 주소는 `http://localhost:3000`, 데이터 파일은 `prisma/local/astra.db`입니다. 재실행해도 데이터는 유지됩니다. 로컬 DB·생성 스키마·서명 시크릿은 Git에서 제외합니다.
+
+기존 원격 DB의 데이터가 자동 복사되는 것은 아닙니다. 새 로컬 DB는 비어 있으므로 화면 확인용 데이터가 필요하면 다음 명령을 한 번 실행하세요. 샘플 제목에는 `[로컬 샘플]`이 표시되며 반복 실행해도 중복되지 않습니다.
+
+```powershell
+npm run db:seed
+```
+
+환경 변수를 바꾸려면 `.env.example`을 `.env.local`로 복사하세요. 기본 로컬 실행에는 복사가 필요하지 않습니다. `NEXTAUTH_SECRET`이 없으면 로컬 전용 랜덤 시크릿을 `prisma/local/auth-secret`에 생성해 재사용합니다. Google 로그인은 Google OAuth 키를 설정한 경우에만 활성화됩니다.
+
+| 명령 | 동작 |
+|------|------|
+| `npm run db:setup` | 선택된 DB의 Client 생성 및 테이블 반영 |
+| `npm run db:push` | 선택된 DB의 테이블 반영 (데이터 손실 자동 승인 없음) |
+| `npm run db:seed` | 로컬 DB에만 샘플 공지·게시글·빈 길드 생성 |
+| `npm run build` | Client 생성 및 빌드 (DB 데이터·스키마 변경 없음) |
+| `npm start` | 로컬 테이블 확인 후 빌드된 서버 실행 |
+| `npm run typecheck` | TypeScript 검사 |
+| `npm run smoke` | 실행 중인 서버의 비회원 조회 및 인증 경계 검사 |
+
+`ASTRA_SMOKE_URL`로 스모크 검사 주소를 지정할 수 있습니다. 기본값은 `http://localhost:3000`입니다.
+
+로컬 DB의 로그인 세션·게시글 저장·포인트 트랜잭션도 검사하려면 PowerShell에서 `$env:ASTRA_SMOKE_LOCAL_WRITES='1'`을 설정한 뒤 `npm run smoke`를 실행하세요. 외부 OAuth 없이 임시 일반 유저와 세션으로 검사하고 종료 시 제거합니다. 로컬 모드의 localhost 서버만 허용합니다.
+
+### 원격 PostgreSQL로 전환
+
+**`ASTRA_DB_MODE=postgres`를 명시한 경우에만** 원격 DB를 사용합니다. 예전 `DATABASE_URL`이 남아 있어도 로컬 모드에서는 사용하지 않습니다. PostgreSQL 전환 시 `.env.local`에 모드와 URL을 설정하고 `npm run db:setup`, `npm run build`를 다시 실행하세요. 실행 중인 서버는 먼저 종료하세요. 서로 다른 DB 사이의 데이터 이전은 별도로 해야 합니다.
+
+원본 `prisma/schema.prisma`는 PostgreSQL용으로 보존합니다. 로컬 스키마는 명령 실행 시 원본에서 자동 생성하며 `prisma/local/schema.prisma`를 직접 수정하지 않습니다.
+
+### Discord 봇 연동 범위
+
+관련 봇 저장소는 `D:\GitHub\SIGN_Bot`입니다. 봇 자체에는 SQLite 지원이 있지만, 현재 웹↔봇의 포인트 환전·역할 지급 큐·환불 연결은 PostgreSQL SQL로 구현되어 있습니다. 따라서 **웹 로컬 모드에서는 봇 DB 연결·포인트 환전·Discord 역할 구매를 비활성화**합니다. 웹 게시판·길드·프로필 아이템 등은 SQLite를 사용합니다. 실제 Discord 역할 지급이나 봇 기동은 로컬 실행에 포함되지 않습니다.
+
+SQLite 배포는 쓰기 가능한 영속 디스크가 있는 단일 서버를 전제로 합니다. Vercel 같은 임시 파일 시스템에는 이 로컬 설정을 그대로 배포하지 마세요. 이 변경으로 운영 사이트가 자동 배포되지는 않습니다.
+
+AI 기능 조사와 기획은 [docs/AI-PLAN.md](docs/AI-PLAN.md)에 정리했습니다.
+현재 AI 기능 구현과 예산 설정은 [docs/PLATFORM.md](docs/PLATFORM.md)에 정리했습니다. `OPENAI_API_KEY`는 `.env.local`에만 저장하며 기본 비회원 안내에는 유료 호출이 없습니다.
 
 `npm run build`는 DB 스키마를 변경하지 않습니다. 스키마를 반영할 때는 DB 연결을 확인한 뒤 `npm run db:push`를 별도로 실행하세요.
 
 ```env
-DATABASE_URL=          # PostgreSQL 연결 문자열 (Prisma)
-DIRECT_URL=            # Prisma Direct URL (커넥션 풀링 우회)
+ASTRA_DB_MODE=local    # 기본값. 원격 DB를 쓸 때만 postgres
+DATABASE_URL=          # PostgreSQL 모드에서만 사용
+DIRECT_URL=            # 선택: PostgreSQL 스키마 변경용 직접 연결
 NEXTAUTH_SECRET=       # NextAuth 서명 시크릿
+NEXTAUTH_URL=http://localhost:3000
+GOOGLE_CLIENT_ID=      # Google 로그인 (선택)
+GOOGLE_CLIENT_SECRET=  # Google 로그인 (선택)
 DISCORD_CLIENT_ID=     # Discord OAuth 앱 ID
 DISCORD_CLIENT_SECRET= # Discord OAuth 시크릿
 DISCORD_BOT_TOKEN=     # 봇 API 조회용 (포인트 연동)
+DISCORD_DATABASE_URL=  # PostgreSQL 모드의 봇 포인트 DB
 ```
