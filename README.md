@@ -177,7 +177,7 @@ npm run dev
 npm run db:seed
 ```
 
-환경 변수를 바꾸려면 `.env.example`을 `.env.local`로 복사하세요. 기본 로컬 실행에는 복사가 필요하지 않습니다. `NEXTAUTH_SECRET`이 없으면 로컬 전용 랜덤 시크릿을 `prisma/local/auth-secret`에 생성해 재사용합니다. Google 로그인은 Google OAuth 키를 설정한 경우에만 활성화됩니다.
+환경 변수를 바꾸려면 `.env.example`을 `.env.local`로 복사하세요. 기본 로컬 실행에는 복사가 필요하지 않습니다. `NEXTAUTH_SECRET`이 없으면 로컬 전용 랜덤 시크릿을 `prisma/local/auth-secret`에 생성해 재사용합니다. Discord 로그인은 Discord OAuth 키를 설정한 경우에만 활성화됩니다.
 
 | 명령 | 동작 |
 |------|------|
@@ -216,8 +216,6 @@ DATABASE_URL=          # PostgreSQL 모드에서만 사용
 DIRECT_URL=            # 선택: PostgreSQL 스키마 변경용 직접 연결
 NEXTAUTH_SECRET=       # NextAuth 서명 시크릿
 NEXTAUTH_URL=http://localhost:3000
-GOOGLE_CLIENT_ID=      # Google 로그인 (선택)
-GOOGLE_CLIENT_SECRET=  # Google 로그인 (선택)
 DISCORD_CLIENT_ID=     # Discord OAuth 앱 ID
 DISCORD_CLIENT_SECRET= # Discord OAuth 시크릿
 DISCORD_BOT_TOKEN=     # 봇 API 조회용 (포인트 연동)
