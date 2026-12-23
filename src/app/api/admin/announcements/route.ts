@@ -10,8 +10,8 @@ const CAT_COLORS: Record<string, number> = {
 
 const WEBHOOKS: Record<string, string> = {
   NOTICE: process.env.DISCORD_ANNOUNCEMENT_WEBHOOK ?? "",
-  EVENT:  "https://discord.com/api/webhooks/1511265615673819218/Jo9OdBbSCOIGPcszmY1RIUfQ9fI3WTJDKn34N9xAEu9Lw6TvQbeQDYy_e_f2iL8bqXaL",
-  UPDATE: "https://discord.com/api/webhooks/1511265837149982761/pn378CNDItPDiwXGZGtcSADYYsTSTvNMaJzD539hHZ9YCe5nhQQRWXLMq2Ig_VCpKxBg",
+  EVENT:  process.env.DISCORD_EVENT_WEBHOOK ?? "",
+  UPDATE: process.env.DISCORD_UPDATE_WEBHOOK ?? "",
 };
 
 async function sendDiscordWebhook(ann: {
@@ -21,7 +21,7 @@ async function sendDiscordWebhook(ann: {
   const url = WEBHOOKS[ann.category];
   if (!url) return;
 
-  const siteUrl = "https://www.sign-company.co.kr";
+  const siteUrl = "https://astra.sign-company.co.kr";
   const color = CAT_COLORS[ann.category] ?? 0x50a5ff;
 
   const isEvent = ann.category === "EVENT";

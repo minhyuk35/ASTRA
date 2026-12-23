@@ -18,7 +18,7 @@
 [![NextAuth](https://img.shields.io/badge/NextAuth.js-000000?style=for-the-badge&logo=auth0&logoColor=white)](https://next-auth.js.org/)
 [![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-🔗 **[sign-company.co.kr](https://sign-company.co.kr)**
+🔗 **[astra.sign-company.co.kr](https://astra.sign-company.co.kr)**
 
 </div>
 
